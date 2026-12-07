@@ -29,6 +29,9 @@ require(buildMetadata == null || buildMetadata.matches(Regex("[0-9A-Za-z.-]+")))
 }
 val buildMetadataSuffix = buildMetadata?.let { "+$it" }.orEmpty()
 
+// Prebuilt Google Android ARM64 CLI: put it at <directory>/arm64-v8a/libagy_exec.so.
+val antigravityJniDirectory = providers.gradleProperty("eta.antigravityJniDirectory")
+
 android {
     namespace = "io.github.mangi.eta"
     compileSdk {
@@ -37,6 +40,9 @@ android {
         }
     }
     ndkVersion = libs.versions.ndk.get()
+    antigravityJniDirectory.orNull?.let { directory ->
+        sourceSets.getByName("main").jniLibs.srcDir(file(directory))
+    }
 
     defaultConfig {
         applicationId = "io.github.mangi.eta"
@@ -103,7 +109,7 @@ android {
         }
         jniLibs {
             useLegacyPackaging = true
-            keepDebugSymbols += setOf("**/libproot_exec.so", "**/libproot_loader.so", "**/libeta_pty.so")
+            keepDebugSymbols += setOf("**/libproot_exec.so", "**/libproot_loader.so", "**/libeta_pty.so", "**/libagy_exec.so")
         }
         resources {
             // 合并 Xposed 模块声明，避免 release 裁剪后模块入口失效

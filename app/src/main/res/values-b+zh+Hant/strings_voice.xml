@@ -175,4 +175,5 @@
     <string name="antigravity_login_instructions">在瀏覽器完成 Google 授權，如有提示，請將授權碼輸入下方終端。手機尚未安裝 CLI 時會先安裝。</string>
     <string name="antigravity_login_open_browser">開啟 Google 授權</string>
     <string name="antigravity_login_browser_unavailable">找不到可以開啟 Google 授權的瀏覽器。</string>
+    <string name="antigravity_native_login_instructions">在瀏覽器完成 Google 授權，如有提示，請將授權碼輸入下方終端。</string>
 </resources>

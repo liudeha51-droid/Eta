@@ -73,6 +73,7 @@ internal class ConsoleStore(
     private val scope: CoroutineScope,
     private val linuxRootfsFor: ((TerminalEnvironment) -> String?)? = null,
     private val onConsoleOutput: ((ByteArray) -> Unit)? = null,
+    private val useAndroidAppIdentity: Boolean = false,
 ) {
     private companion object {
         const val FLUSH_INTERVAL_MS = 50L
@@ -342,7 +343,8 @@ internal class ConsoleStore(
 
     private fun startSession(environment: TerminalEnvironment, cols: Int, rows: Int) {
         val rootfs = rootfsPath(environment)
-        val identity = TerminalRuntime.defaultIdentity(environment, rootfs)
+        val identity = if (useAndroidAppIdentity && environment == TerminalEnvironment.ANDROID) "user"
+        else TerminalRuntime.defaultIdentity(environment, rootfs)
         val lease = if (identity == "user") {
             TerminalSessionLease.acquire(appContext) { sessionId -> scope.launch { closeSession(sessionId) } } ?: run {
                 _uiState.update { it.copy(failMessage = appContext.getString(R.string.capability_background_failed)) }
