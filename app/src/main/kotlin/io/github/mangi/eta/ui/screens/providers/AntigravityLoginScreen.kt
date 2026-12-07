@@ -86,13 +86,21 @@ internal fun AntigravityLoginScreen(
     val url by output.authorizationUrl.collectAsStateWithLifecycle()
     var openedUrl by remember { mutableStateOf<String?>(null) }
     fun openAuthorization(authorizationUrl: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.antigravity_login_browser_unavailable, Toast.LENGTH_SHORT).show()
-        } catch (_: SecurityException) {
-            Toast.makeText(context, R.string.antigravity_login_browser_unavailable, Toast.LENGTH_SHORT).show()
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+        // The same request repeatedly showed Google's source warning in Edge on Android.
+        // Chrome continued to Google's account chooser without changing the default browser.
+        for (browserIntent in listOf(Intent(intent).setPackage("com.android.chrome"), intent)) {
+            try {
+                context.startActivity(browserIntent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                continue
+            } catch (_: SecurityException) {
+                continue
+            }
         }
+        Toast.makeText(context, R.string.antigravity_login_browser_unavailable, Toast.LENGTH_SHORT).show()
     }
     LaunchedEffect(url) {
         val authorizationUrl = url ?: return@LaunchedEffect
