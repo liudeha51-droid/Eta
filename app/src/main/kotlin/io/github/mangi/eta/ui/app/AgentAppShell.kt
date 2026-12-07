@@ -484,6 +484,7 @@ private fun titleForRoute(route: AppRoute?): String = when (route) {
     is AppRoute.Workspace -> stringResource(R.string.capability_workspace)
     is AppRoute.SharedFolders -> stringResource(R.string.route_shared_folders)
     is AppRoute.LinuxFiles -> stringResource(R.string.route_linux_files)
+    is AppRoute.AntigravityLogin -> stringResource(R.string.antigravity_login_title)
     is AppRoute.ModelProviders -> stringResource(R.string.route_model_providers)
     is AppRoute.CommunityCatalog -> stringResource(R.string.catalog_i18n_title)
     is AppRoute.CommunityCatalogProvider -> stringResource(R.string.catalog_i18n_select_models)

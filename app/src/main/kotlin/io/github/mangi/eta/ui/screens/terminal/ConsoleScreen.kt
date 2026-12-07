@@ -100,6 +100,7 @@ internal fun ConsoleScreen(
     terminalStore: UserTerminalStore,
     onExitConsole: () -> Unit,
     onOpenEnvironment: () -> Unit,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val state by store.uiState.collectAsStateWithLifecycle()
     val terminalState by terminalStore.uiState.collectAsStateWithLifecycle()
@@ -141,7 +142,7 @@ internal fun ConsoleScreen(
             .imePadding()
             .navigationBarsPadding(),
     ) {
-        TerminalToolbar(
+        if (header != null) header() else TerminalToolbar(
             environment = state.environment,
             linuxEnvironment = state.linuxEnvironment,
             onSwitchEnvironment = store::switchEnvironment,

@@ -73,6 +73,7 @@ import io.github.mangi.eta.ui.navigation.AppRoute
 import io.github.mangi.eta.ui.screens.providers.CommunityCatalogProviderScreen
 import io.github.mangi.eta.ui.screens.providers.CommunityCatalogScreen
 import io.github.mangi.eta.ui.screens.providers.ModelProviderDetailScreen
+import io.github.mangi.eta.ui.screens.providers.AntigravityLoginScreen
 import io.github.mangi.eta.ui.screens.providers.ModelProviderListScreen
 import io.github.mangi.eta.ui.screens.backup.DataBackupScreen
 import io.github.mangi.eta.ui.screens.browser.AgentBrowserActivity
@@ -789,6 +790,13 @@ fun AgentAppRoot(
                         LinuxFilesScreen(
                             context = context,
                             distribution = route.distribution,
+                            onBack = ::popRoute,
+                        )
+                    }
+                    entry<AppRoute.AntigravityLogin>(swipeDismiss = activeSwipeDismiss) {
+                        AntigravityLoginScreen(
+                            terminalStore = appViewModel.terminalStore,
+                            onOpenLinux = { pushRoute(AppRoute.LinuxEnvironment) },
                             onBack = ::popRoute,
                         )
                     }

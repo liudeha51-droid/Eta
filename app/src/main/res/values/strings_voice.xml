@@ -168,4 +168,11 @@
     <string name="assistant_chatgpt_voice_open">Open ChatGPT Voice</string>
     <string name="assistant_chatgpt_voice_summary">Continue in the official ChatGPT app using your existing login.</string>
     <string name="assistant_chatgpt_voice_unavailable">ChatGPT Voice cannot open. Install or update the ChatGPT app.</string>
+    <string name="antigravity_login_title">Sign in to Antigravity</string>
+    <string name="antigravity_login_summary">Use your Google account on this phone</string>
+    <string name="antigravity_login_linux">Set up Debian</string>
+    <string name="antigravity_login_linux_note">Install Debian with PRoot in Eta’s Linux environment to run the official Antigravity CLI.</string>
+    <string name="antigravity_login_instructions">Open Google in your browser, then enter the authorization code in the terminal if prompted. The CLI installs on this phone if needed.</string>
+    <string name="antigravity_login_open_browser">Open Google authorization</string>
+    <string name="antigravity_login_browser_unavailable">No browser is available to open Google authorization.</string>
 </resources>

@@ -71,6 +71,8 @@ internal data class ConsoleUiState(
 internal class ConsoleStore(
     context: Context,
     private val scope: CoroutineScope,
+    private val linuxRootfsFor: ((TerminalEnvironment) -> String?)? = null,
+    private val onConsoleOutput: ((ByteArray) -> Unit)? = null,
 ) {
     private companion object {
         const val FLUSH_INTERVAL_MS = 50L
@@ -86,12 +88,8 @@ internal class ConsoleStore(
     private val sessionLeases = ConcurrentHashMap<String, TerminalSessionLease>()
     private val controller = ConsoleSessionController(
         logger = AndroidAgentLogger,
-        linuxRootfsPathProvider = { environment ->
-            environment.linuxDistribution?.let { distribution ->
-                LinuxEnvironmentPaths.rootfsDir(appContext, distribution).absolutePath
-            }
-        },
-        linuxSharedMountsProvider = { SharedFolderMounts.current() },
+        linuxRootfsPathProvider = ::rootfsPath,
+        linuxSharedMountsProvider = { if (linuxRootfsFor == null) SharedFolderMounts.current() else emptyList() },
     )
     private val bufferLock = Any()
     private val initialLinuxEnvironment =
@@ -338,8 +336,12 @@ internal class ConsoleStore(
         }
     }
 
+    private fun rootfsPath(environment: TerminalEnvironment): String? =
+        if (linuxRootfsFor != null) linuxRootfsFor.invoke(environment)
+        else environment.linuxDistribution?.let { LinuxEnvironmentPaths.rootfsDir(appContext, it).absolutePath }
+
     private fun startSession(environment: TerminalEnvironment, cols: Int, rows: Int) {
-        val rootfs = environment.linuxDistribution?.let { LinuxEnvironmentPaths.rootfsDir(appContext, it).absolutePath }
+        val rootfs = rootfsPath(environment)
         val identity = TerminalRuntime.defaultIdentity(environment, rootfs)
         val lease = if (identity == "user") {
             TerminalSessionLease.acquire(appContext) { sessionId -> scope.launch { closeSession(sessionId) } } ?: run {
@@ -408,6 +410,7 @@ internal class ConsoleStore(
         // 查询应答不经过界面，后台会话也要及时回复，否则程序会阻塞在等待上。
         responses?.let { reply -> scope.launch(inputDispatcher) { controller.write(sessionId, reply) } }
         if (sessionId != _uiState.value.activeSessionId) return
+        onConsoleOutput?.invoke(chunk)
         val now = System.currentTimeMillis()
         when {
             synchronizing -> scheduleFlush(sessionId, SYNCHRONIZED_OUTPUT_TIMEOUT_MS)

@@ -168,4 +168,11 @@
     <string name="assistant_chatgpt_voice_open">開啟 ChatGPT 語音</string>
     <string name="assistant_chatgpt_voice_summary">在官方 ChatGPT App 中使用已登入的帳號對話。</string>
     <string name="assistant_chatgpt_voice_unavailable">無法開啟 ChatGPT 語音，請安裝或更新 ChatGPT App。</string>
+    <string name="antigravity_login_title">Antigravity 登入</string>
+    <string name="antigravity_login_summary">在這台手機上使用 Google 帳號登入</string>
+    <string name="antigravity_login_linux">準備 Debian 環境</string>
+    <string name="antigravity_login_linux_note">在 Eta 的 Linux 工具環境中安裝免 Root 的 Debian（PRoot），用來執行 Antigravity 官方 CLI。</string>
+    <string name="antigravity_login_instructions">在瀏覽器完成 Google 授權，如有提示，請將授權碼輸入下方終端。手機尚未安裝 CLI 時會先安裝。</string>
+    <string name="antigravity_login_open_browser">開啟 Google 授權</string>
+    <string name="antigravity_login_browser_unavailable">找不到可以開啟 Google 授權的瀏覽器。</string>
 </resources>

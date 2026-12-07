@@ -116,6 +116,11 @@ internal fun ModelProviderListScreen(
         item(key = "create_section") {
             ProviderSection(title = stringResource(R.string.ui_add_new_provider_74df54)) {
                 ArrowPreference(
+                    title = stringResource(R.string.antigravity_login_title),
+                    summary = stringResource(R.string.antigravity_login_summary),
+                    onClick = { onNavigate(AppRoute.AntigravityLogin) },
+                )
+                ArrowPreference(
                     title = stringResource(R.string.catalog_i18n_title),
                     summary = stringResource(R.string.catalog_i18n_entry_summary),
                     startAction = {
