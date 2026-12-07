@@ -174,7 +174,7 @@ private fun SpeechResultSection(store: SpeechSettingsStore) {
                 onCheckedChange = { store.edit(settings.copy(refineTranscript = it)) },
             )
         }
-        if (streaming) SpeechNote(stringResource(R.string.speech_auto_send_note))
+        if (canAutoSend) SpeechNote(stringResource(R.string.speech_auto_send_note))
     }
 }
 
