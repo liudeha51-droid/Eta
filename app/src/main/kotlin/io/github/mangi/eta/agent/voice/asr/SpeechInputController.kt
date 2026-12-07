@@ -1,6 +1,7 @@
 package io.github.mangi.eta.agent.voice.asr
 
 import android.content.Context
+import android.os.SystemClock
 import io.github.mangi.eta.R
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.AppStrings
@@ -96,10 +97,22 @@ internal class SpeechInputController(
                 val rawConfig = settings ?: loadSettings()
                 if (!rawConfig.recognitionEnabled) return@launch
                 lease = SpeechAudioLease(context) { cancel() }.also { it.acquire(playback = false) }
-                val rawSecrets = credentials ?: loadCredentials()
-                val (config, secrets) = SpeechSettingsRepository.resolveDeepSeekFallback(rawConfig, rawSecrets)
-                validateSpeechSettings(config, secrets, synthesis = false)
+                val rawSecrets = if (rawConfig.asr.usesAccountDictation) SpeechCredentials()
+                else credentials ?: loadCredentials()
+                val (config, secrets) = SpeechSettingsRepository.resolveDeepSeekFallback(
+                    rawConfig, rawSecrets, synthesis = false,
+                )
+                validateSpeechSettings(
+                    config, secrets, synthesis = false,
+                    hasGeminiVoiceProvider = config.asr == AsrProvider.GEMINI &&
+                        SpeechSettingsRepository.geminiVoiceProvider() != null,
+                    hasCodexVoiceProvider = config.asr == AsrProvider.CODEX &&
+                        SpeechSettingsRepository.codexVoiceProviderId() != null,
+                )
                 val endpointSilenceMs = if (automaticEndpoint && !holdToTalk) config.autoSendSilenceMs else 0
+                val localEndpoint = if (config.asr.usesAccountDictation && endpointSilenceMs > 0) {
+                    DictationEndpoint(endpointSilenceMs)
+                } else null
                 val audio = createRecorder()
                 recorder = audio
                 fun update(transform: (SpeechInputState) -> SpeechInputState) {
@@ -134,7 +147,12 @@ internal class SpeechInputController(
                                                 )
                                             }
                                         },
-                                        onLevel = { level -> update { it.copy(level = level) } },
+                                        onLevel = { level ->
+                                            update { it.copy(level = level) }
+                                            if (localEndpoint?.sample(level, SystemClock.elapsedRealtime()) == true) {
+                                                audio.finish()
+                                            }
+                                        },
                                     )
                                 } finally {
                                     if (generation == session) releaseCapture()

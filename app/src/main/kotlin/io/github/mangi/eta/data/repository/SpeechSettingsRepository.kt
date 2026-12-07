@@ -7,6 +7,9 @@ import io.github.mangi.eta.R
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.datastore.SettingsDataStore
 import io.github.mangi.eta.data.model.AsrProvider
+import io.github.mangi.eta.data.model.GeminiProviderSetting
+import io.github.mangi.eta.data.model.ProviderAuthModes
+import io.github.mangi.eta.data.model.SpeechCredentialField
 import io.github.mangi.eta.data.model.DeepSeekAsrConfig
 import io.github.mangi.eta.data.model.DeepSeekTtsConfig
 import io.github.mangi.eta.data.model.SpeechCredentials
@@ -33,13 +36,39 @@ internal object SpeechSettingsRepository {
     suspend fun deepSeekProviderCredentials(): Pair<String, String>? =
         WebToolsSettingsRepository.deepSeekProviderCredentials()
 
+    suspend fun geminiVoiceProvider(): GeminiProviderSetting? =
+        ProviderRepository.allProviders().filterIsInstance<GeminiProviderSetting>().firstOrNull {
+            it.isEnabled && !it.isVertexAi && it.apiKey.isNotBlank() &&
+                it.baseUrl.trim().trimEnd('/') == GeminiProviderSetting.DEFAULT_BASE_URL
+        }
+
+    suspend fun codexVoiceProviderId(): String? = withContext(Dispatchers.IO) {
+        ProviderRepository.allProviders().firstOrNull {
+            it.isEnabled && it.authMode == ProviderAuthModes.OPENAI_CHATGPT &&
+                ProviderCredentialRepository.account(it.id, it.authMode) != null
+        }?.id
+    }
+
+    suspend fun resolveVoiceProviders(
+        settings: SpeechSettings,
+        credentials: SpeechCredentials,
+    ): Pair<SpeechSettings, SpeechCredentials> {
+        val (config, secrets) = resolveDeepSeekFallback(settings, credentials, synthesis = true)
+        if (config.tts != TtsProvider.GEMINI || secrets.geminiTts.isNotBlank() ||
+            config.geminiTts.baseUrl.trim().trimEnd('/') != "https://generativelanguage.googleapis.com"
+        ) return config to secrets
+        val provider = geminiVoiceProvider() ?: return config to secrets
+        return config to secrets.withValue(SpeechCredentialField.GEMINI_TTS, provider.apiKey)
+    }
+
     /** 若 DeepSeek 语音未单独填写凭据，自动复用模型提供商中已配置的 DeepSeek Key 与地址。 */
     suspend fun resolveDeepSeekFallback(
         settings: SpeechSettings,
         credentials: SpeechCredentials,
+        synthesis: Boolean,
     ): Pair<SpeechSettings, SpeechCredentials> {
-        val needAsrKey = settings.asr == AsrProvider.DEEPSEEK && credentials.deepseekAsr.isBlank()
-        val needTtsKey = settings.tts == TtsProvider.DEEPSEEK && credentials.deepseekTts.isBlank()
+        val needAsrKey = !synthesis && settings.asr == AsrProvider.DEEPSEEK && credentials.deepseekAsr.isBlank()
+        val needTtsKey = synthesis && settings.tts == TtsProvider.DEEPSEEK && credentials.deepseekTts.isBlank()
         if (!needAsrKey && !needTtsKey) return settings to credentials
         val provider = deepSeekProviderCredentials() ?: return settings to credentials
         val defaultUrl = DeepSeekAsrConfig().baseUrl

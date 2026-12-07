@@ -6,6 +6,7 @@ import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.model.SpeechCredentials
 import io.github.mangi.eta.data.model.SpeechSettings
+import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.data.repository.SpeechSettingsRepository
 import java.io.Closeable
 import kotlinx.coroutines.CancellationException
@@ -59,8 +60,9 @@ internal class SpeechPlaybackController(
             try {
                 lease = SpeechAudioLease(context, interruptOnScreenOff) { stop() }.also { it.acquire(playback = false) }
                 val rawConfig = settings ?: SpeechSettingsRepository.settings()
-                val rawSecrets = credentials ?: SpeechSettingsRepository.credentials(context)
-                val (config, secrets) = SpeechSettingsRepository.resolveDeepSeekFallback(rawConfig, rawSecrets)
+                val rawSecrets = if (rawConfig.tts == TtsProvider.ANDROID) SpeechCredentials()
+                else credentials ?: SpeechSettingsRepository.credentials(context)
+                val (config, secrets) = SpeechSettingsRepository.resolveVoiceProviders(rawConfig, rawSecrets)
                 validateSpeechSettings(config, secrets, synthesis = true)
                 val readable = withContext(Dispatchers.Default) { SpeechText.readable(text) }
                 if (readable.isBlank()) {
@@ -76,13 +78,19 @@ internal class SpeechPlaybackController(
                     )
                 }
                 lease?.requestPlaybackFocus { beforePlayback(); playbackActive = true }
-                val player = createOutput()
-                output = player
-                playChunks(config, secrets, SpeechText.chunks(readable), player) {
+                val chunks = SpeechText.chunks(readable)
+                val onFirstAudio: () -> Unit = {
                     scope.launch(Dispatchers.Main.immediate) {
                         if (session == generation) mutableState.value = SpeechPlaybackState(messageId)
                     }
                 }
+                if (config.tts == TtsProvider.ANDROID) {
+                    speakWithAndroid(context, chunks, onFirstAudio)
+                    return@launch
+                }
+                val player = createOutput()
+                output = player
+                playChunks(config, secrets, chunks, player, onFirstAudio)
                 player.finish()
                 withTimeout(180_000) { while (!player.drained()) delay(20) }
                 if (session == generation) stop()

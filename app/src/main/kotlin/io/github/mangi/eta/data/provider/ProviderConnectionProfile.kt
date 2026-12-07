@@ -40,12 +40,17 @@ internal enum class ProviderConnectionProfile(
     }
 
     fun requireRequestTarget(url: HttpUrl) {
-        require(url == modelsUrl.toHttpUrl() || url == inferenceUrl.toHttpUrl()) {
+        require(
+            url == modelsUrl.toHttpUrl() || url == inferenceUrl.toHttpUrl() ||
+                (this == OPENAI_CODEX && url == CODEX_TRANSCRIPTION_URL.toHttpUrl()),
+        ) {
             "订阅凭据只能用于对应服务商的官方模型接口"
         }
     }
 
     companion object {
+        const val CODEX_TRANSCRIPTION_URL = "https://chatgpt.com/backend-api/transcribe"
+
         fun forAuthMode(authMode: String): ProviderConnectionProfile? = when (authMode) {
             ProviderAuthModes.API_KEY -> null
             ProviderAuthModes.OPENAI_CHATGPT -> OPENAI_CODEX

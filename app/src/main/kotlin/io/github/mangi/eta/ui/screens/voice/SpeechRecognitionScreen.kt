@@ -44,10 +44,12 @@ internal fun SpeechRecognitionScreen(onBack: () -> Unit, onOpenOss: () -> Unit) 
         AsrProvider.QWEN_FILE -> R.string.speech_asr_note_file
         AsrProvider.MIMO -> R.string.speech_asr_note_mimo
         AsrProvider.DEEPSEEK -> R.string.speech_asr_note_deepseek
+        AsrProvider.GEMINI -> R.string.speech_asr_note_gemini
+        AsrProvider.CODEX -> R.string.speech_asr_note_codex
     }
     val showQwenLanguage = when (settings.asr) {
         AsrProvider.QWEN_REALTIME, AsrProvider.QWEN_FLASH, AsrProvider.QWEN_FILE -> true
-        AsrProvider.DOUBAO, AsrProvider.MIMO, AsrProvider.DEEPSEEK -> false
+        AsrProvider.DOUBAO, AsrProvider.MIMO, AsrProvider.DEEPSEEK, AsrProvider.GEMINI, AsrProvider.CODEX -> false
     }
 
     ScaffoldPage(
@@ -125,7 +127,11 @@ internal fun SpeechRecognitionScreen(onBack: () -> Unit, onOpenOss: () -> Unit) 
         }
         item(key = "save") {
             SpeechSaveBlock(store) {
-                validateSpeechSettings(store.settings, store.credentials, synthesis = false)
+                validateSpeechSettings(
+                    store.settings, store.credentials, synthesis = false,
+                    hasGeminiVoiceProvider = store.hasGeminiVoiceProvider,
+                    hasCodexVoiceProvider = store.hasCodexVoiceProvider,
+                )
             }
         }
     }
@@ -134,7 +140,8 @@ internal fun SpeechRecognitionScreen(onBack: () -> Unit, onOpenOss: () -> Unit) 
 @Composable
 private fun SpeechResultSection(store: SpeechSettingsStore) {
     val settings = store.settings
-    val streaming = settings.asr == AsrProvider.QWEN_REALTIME || settings.asr == AsrProvider.DOUBAO
+    val canAutoSend = settings.asr == AsrProvider.QWEN_REALTIME ||
+        settings.asr == AsrProvider.DOUBAO || settings.asr.usesAccountDictation
     val options = SpeechSettings.AUTO_SEND_SILENCE_OPTIONS
     val optionLabels = options.map { millis ->
         if (millis == 0) {
@@ -149,7 +156,7 @@ private fun SpeechResultSection(store: SpeechSettingsStore) {
 
     Column {
         SpeechGroupCard(title = stringResource(R.string.speech_group_result)) {
-            if (streaming) {
+            if (canAutoSend) {
                 GlassDropdownPreference(
                     title = stringResource(R.string.speech_auto_send_title),
                     items = optionLabels,

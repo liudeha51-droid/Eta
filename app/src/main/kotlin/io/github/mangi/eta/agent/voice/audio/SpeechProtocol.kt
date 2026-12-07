@@ -46,6 +46,8 @@ internal fun validateSpeechSettings(
     secrets: SpeechCredentials,
     synthesis: Boolean,
     hasProviderDeepSeekKey: Boolean = false,
+    hasGeminiVoiceProvider: Boolean = false,
+    hasCodexVoiceProvider: Boolean = false,
 ) {
     if (!synthesis && !settings.recognitionEnabled) return
     fun required(value: String, nameResId: Int, fallbackName: String) {
@@ -59,6 +61,7 @@ internal fun validateSpeechSettings(
     }
     if (synthesis) {
         when (settings.tts) {
+            TtsProvider.ANDROID -> Unit
             TtsProvider.NONE -> throw SpeechFailure(
                 SpeechErrorCode.CONFIGURATION,
                 AppStrings.get(R.string.voice_i18n_config_tts_required, "请先在设置中配置语音播报"),
@@ -77,7 +80,11 @@ internal fun validateSpeechSettings(
                 }
             }
             TtsProvider.GEMINI -> {
-                required(secrets.geminiTts, R.string.voice_i18n_field_gemini_tts_api_key, "Gemini 播报 API Key")
+                if (!hasGeminiVoiceProvider ||
+                    settings.geminiTts.baseUrl.trim().trimEnd('/') != "https://generativelanguage.googleapis.com"
+                ) {
+                    required(secrets.geminiTts, R.string.voice_i18n_field_gemini_tts_api_key, "Gemini 播报 API Key")
+                }
                 required(settings.geminiTts.voice, R.string.voice_i18n_field_voice, "音色")
                 speechBaseUrl(settings.geminiTts.baseUrl)
                 if (settings.geminiTts.style.length > 500) {
@@ -118,6 +125,14 @@ internal fun validateSpeechSettings(
             }
         }
     } else when (settings.asr) {
+        AsrProvider.GEMINI -> if (!hasGeminiVoiceProvider) throw SpeechFailure(
+            SpeechErrorCode.CONFIGURATION,
+            AppStrings.get(R.string.speech_gemini_asr_requires_provider, "请先在模型提供商中配置 Gemini AI Studio。"),
+        )
+        AsrProvider.CODEX -> if (!hasCodexVoiceProvider) throw SpeechFailure(
+            SpeechErrorCode.CONFIGURATION,
+            AppStrings.get(R.string.speech_codex_asr_requires_account, "请先在模型提供商中登录 Codex。"),
+        )
         AsrProvider.MIMO -> {
             required(secrets.mimoAsr, R.string.voice_i18n_field_mimo_asr_api_key, "MiMo 识别 API Key")
             speechBaseUrl(settings.mimoAsr.baseUrl)

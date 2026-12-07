@@ -154,4 +154,15 @@
     <string name="voice_i18n_minimax_tts_auth_failed">MiniMax authentication failed. Check your API Key.</string>
     <string name="voice_i18n_minimax_tts_invalid_config">MiniMax cannot process the current text or voice. Check your configuration.</string>
     <string name="voice_i18n_minimax_tts_failed_code">MiniMax speech synthesis failed (%1$d)</string>
+    <string name="speech_asr_gemini">Gemini</string>
+    <string name="speech_asr_codex">Codex (ChatGPT)</string>
+    <string name="speech_tts_android">Android system voice</string>
+    <string name="speech_asr_note_gemini">Uses your Gemini AI Studio model credentials in Eta. Transcribes after you finish speaking.</string>
+    <string name="speech_asr_note_codex">Uses the ChatGPT account signed in to Codex in Eta. Transcribes after you finish speaking.</string>
+    <string name="speech_gemini_asr_requires_provider">Configure Gemini AI Studio in Model providers first.</string>
+    <string name="speech_codex_asr_requires_account">Sign in to Codex in Model providers first.</string>
+    <string name="speech_codex_asr_auth_failed">Codex could not authorize dictation. Check account access or sign in again.</string>
+    <string name="speech_account_asr_recording_too_large">The recording is too long. Try a shorter recording.</string>
+    <string name="speech_gemini_tts_provider_available">Leave the API key blank to reuse your configured Gemini AI Studio key with the official endpoint.</string>
+    <string name="speech_android_tts_unavailable">System speech is unavailable. Check the Android text-to-speech settings.</string>
 </resources>

@@ -77,6 +77,7 @@ internal fun SpeechSynthesisScreen(onBack: () -> Unit) {
                         store.credentials,
                         synthesis = true,
                         hasProviderDeepSeekKey = store.hasProviderDeepSeekKey,
+                        hasGeminiVoiceProvider = store.hasGeminiVoiceProvider,
                     )
                 }
             }

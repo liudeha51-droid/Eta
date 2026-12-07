@@ -154,4 +154,15 @@
     <string name="voice_i18n_minimax_tts_auth_failed">MiniMax 认证失败，请检查 API Key</string>
     <string name="voice_i18n_minimax_tts_invalid_config">MiniMax 无法处理当前文本或音色，请检查配置</string>
     <string name="voice_i18n_minimax_tts_failed_code">MiniMax 语音合成失败（%1$d）</string>
+    <string name="speech_asr_gemini">Gemini</string>
+    <string name="speech_asr_codex">Codex（ChatGPT）</string>
+    <string name="speech_tts_android">Android 系统播报</string>
+    <string name="speech_asr_note_gemini">复用 Eta 模型提供商中的 Gemini AI Studio 凭据，录音结束后转写。</string>
+    <string name="speech_asr_note_codex">复用 Eta 中已经登录 Codex 的 ChatGPT 账号，录音结束后转写。</string>
+    <string name="speech_gemini_asr_requires_provider">请先在模型提供商中配置 Gemini AI Studio。</string>
+    <string name="speech_codex_asr_requires_account">请先在模型提供商中登录 Codex。</string>
+    <string name="speech_codex_asr_auth_failed">Codex 听写认证失败，请检查账号权限或重新登录。</string>
+    <string name="speech_account_asr_recording_too_large">录音过长，请缩短后重试。</string>
+    <string name="speech_gemini_tts_provider_available">使用官方地址且留空 API Key 时，会复用模型提供商中的 Gemini AI Studio Key。</string>
+    <string name="speech_android_tts_unavailable">系统语音播报不可用，请检查 Android 的文字转语音设置。</string>
 </resources>

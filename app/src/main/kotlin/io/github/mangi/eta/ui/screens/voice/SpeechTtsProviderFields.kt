@@ -24,7 +24,10 @@ internal fun GeminiConnectionSection(store: SpeechSettingsStore) {
         apiKey = store.credentials.geminiTts,
         onBaseUrl = { store.edit(store.settings.copy(geminiTts = config.copy(baseUrl = it))) },
         onApiKey = { store.credential(SpeechCredentialField.GEMINI_TTS, it) },
-        note = stringResource(R.string.speech_gemini_connection_note),
+        note = stringResource(
+            if (store.hasGeminiVoiceProvider) R.string.speech_gemini_tts_provider_available
+            else R.string.speech_gemini_connection_note,
+        ),
     ) {
         GlassDropdownPreference(
             title = stringResource(R.string.speech_tts_model),
@@ -146,6 +149,6 @@ internal fun SpeechDeliveryFields(store: SpeechSettingsStore) {
                 onCheckedChange = onToggle,
             )
         }
-        TtsProvider.NONE, TtsProvider.QWEN, TtsProvider.DOUBAO -> Unit
+        TtsProvider.NONE, TtsProvider.ANDROID, TtsProvider.QWEN, TtsProvider.DOUBAO -> Unit
     }
 }

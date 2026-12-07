@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 internal fun SpeechConnectionSection(store: SpeechSettingsStore, synthesis: Boolean) {
     if (!synthesis) {
         when (store.settings.asr) {
+            AsrProvider.GEMINI, AsrProvider.CODEX -> Unit
             AsrProvider.MIMO -> MimoAsrConnectionSection(store)
             AsrProvider.DEEPSEEK -> DeepSeekAsrConnectionSection(store)
             AsrProvider.QWEN_REALTIME, AsrProvider.QWEN_FLASH, AsrProvider.QWEN_FILE, AsrProvider.DOUBAO ->
@@ -40,7 +41,7 @@ internal fun SpeechConnectionSection(store: SpeechSettingsStore, synthesis: Bool
         return
     }
     when (store.settings.tts) {
-        TtsProvider.NONE -> Unit
+        TtsProvider.NONE, TtsProvider.ANDROID -> Unit
         TtsProvider.QWEN, TtsProvider.DOUBAO -> QwenDoubaoConnectionSection(store, synthesis = true)
         TtsProvider.GEMINI -> GeminiConnectionSection(store)
         TtsProvider.MINIMAX -> MiniMaxConnectionSection(store)

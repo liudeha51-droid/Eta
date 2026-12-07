@@ -29,6 +29,11 @@ internal suspend fun recognizeSpeechFile(
 ): String = withContext(Dispatchers.IO) {
     withTimeout(300_000) {
         when (settings.asr) {
+            AsrProvider.GEMINI, AsrProvider.CODEX -> {
+                onProgress(AppStrings.get(R.string.voice_i18n_progress_recognizing, "正在识别"))
+                if (settings.asr == AsrProvider.GEMINI) recognizeGeminiSpeech(wav)
+                else recognizeCodexSpeech(wav)
+            }
             AsrProvider.MIMO -> {
                 onProgress(AppStrings.get(R.string.voice_i18n_progress_recognizing, "正在识别"))
                 recognizeMimoSpeech(settings.mimoAsr, credentials.mimoAsr, wav)
