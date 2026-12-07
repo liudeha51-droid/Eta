@@ -165,4 +165,7 @@
     <string name="speech_account_asr_recording_too_large">錄音過長，請縮短後再試。</string>
     <string name="speech_gemini_tts_provider_available">使用官方網址且留空 API Key 時，會沿用模型提供商中的 Gemini AI Studio Key。</string>
     <string name="speech_android_tts_unavailable">系統語音播報無法使用，請檢查 Android 的文字轉語音設定。</string>
+    <string name="assistant_chatgpt_voice_open">開啟 ChatGPT 語音</string>
+    <string name="assistant_chatgpt_voice_summary">在官方 ChatGPT App 中使用已登入的帳號對話。</string>
+    <string name="assistant_chatgpt_voice_unavailable">無法開啟 ChatGPT 語音，請安裝或更新 ChatGPT App。</string>
 </resources>

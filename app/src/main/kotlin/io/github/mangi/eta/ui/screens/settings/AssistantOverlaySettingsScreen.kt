@@ -1,5 +1,9 @@
 package io.github.mangi.eta.ui.screens.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -37,6 +42,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 internal fun AssistantOverlaySettingsScreen(
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val providers by ProviderRepository.providersFlow().collectAsStateWithLifecycle(initialValue = emptyList())
     val primaryProviderId by RuntimeConfigRepository.selectedProviderIdFlow().collectAsStateWithLifecycle(initialValue = null)
@@ -152,6 +158,26 @@ internal fun AssistantOverlaySettingsScreen(
             }
         },
     ) {
+        item(key = "chatgpt_voice") {
+            Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                ArrowPreference(
+                    title = stringResource(R.string.assistant_chatgpt_voice_open),
+                    summary = stringResource(R.string.assistant_chatgpt_voice_summary),
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://chatgpt.com/voice"))
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                            .setPackage("com.openai.chatgpt")
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(context, R.string.assistant_chatgpt_voice_unavailable, Toast.LENGTH_SHORT).show()
+                        } catch (_: SecurityException) {
+                            Toast.makeText(context, R.string.assistant_chatgpt_voice_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
+        }
         item(key = "assistant_overlay_settings_group") {
             SmallTitle(groupTitle)
             Card(

@@ -165,4 +165,7 @@
     <string name="speech_account_asr_recording_too_large">The recording is too long. Try a shorter recording.</string>
     <string name="speech_gemini_tts_provider_available">Leave the API key blank to reuse your configured Gemini AI Studio key with the official endpoint.</string>
     <string name="speech_android_tts_unavailable">System speech is unavailable. Check the Android text-to-speech settings.</string>
+    <string name="assistant_chatgpt_voice_open">Open ChatGPT Voice</string>
+    <string name="assistant_chatgpt_voice_summary">Continue in the official ChatGPT app using your existing login.</string>
+    <string name="assistant_chatgpt_voice_unavailable">ChatGPT Voice cannot open. Install or update the ChatGPT app.</string>
 </resources>
