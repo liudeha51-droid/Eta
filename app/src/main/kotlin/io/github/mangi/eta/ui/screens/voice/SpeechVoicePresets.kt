@@ -92,6 +92,9 @@ internal object SpeechVoicePresets {
         SpeechVoicePreset("大肥鱼", R.string.speech_voice_custom_dafeiyu, R.string.speech_voice_female),
         SpeechVoicePreset("大肥鱼_happy", R.string.speech_voice_custom_dafeiyu_happy, R.string.speech_voice_upbeat),
         SpeechVoicePreset("大肥鱼_tsundere", R.string.speech_voice_custom_dafeiyu_tsundere, R.string.speech_voice_youthful),
+        SpeechVoicePreset("os-klee", R.string.speech_voice_custom_klee, R.string.speech_voice_youthful),
+        SpeechVoicePreset("os-theresa", R.string.speech_voice_custom_theresa, R.string.speech_voice_warm),
+        SpeechVoicePreset("os-rosmontis", R.string.speech_voice_custom_rosmontis, R.string.speech_voice_soft),
     )
 
     fun forProvider(provider: TtsProvider): List<SpeechVoicePreset> = when (provider) {

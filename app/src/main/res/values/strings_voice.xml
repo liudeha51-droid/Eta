@@ -177,7 +177,7 @@
     <string name="antigravity_login_open_browser">Open Google authorization</string>
     <string name="antigravity_login_browser_unavailable">No browser is available to open Google authorization.</string>
     <string name="antigravity_native_login_instructions">Open Google in your browser, then enter the authorization code below if prompted.</string>
-    <string name="tts_service_label">Eta System TTS</string>
+    <string name="tts_service_label">DaFeiYu (Eta System TTS)</string>
     <string name="voice_i18n_field_custom_tts_api_key">Custom TTS API Key</string>
     <string name="voice_i18n_config_custom_speed_range">Custom speed must be between 0.5x and 2x</string>
     <string name="speech_tts_custom">Custom (API Key / Gateway)</string>
@@ -187,4 +187,11 @@
     <string name="speech_voice_custom_dafeiyu">DaFeiYu (Neutral)</string>
     <string name="speech_voice_custom_dafeiyu_happy">DaFeiYu (Lively)</string>
     <string name="speech_voice_custom_dafeiyu_tsundere">DaFeiYu (Tsundere)</string>
+    <string name="speech_voice_custom_klee">Klee (Open-Source Fine-tuned)</string>
+    <string name="speech_voice_custom_theresa">Theresa (Open-Source Fine-tuned)</string>
+    <string name="speech_voice_custom_rosmontis">Rosmontis (Open-Source Fine-tuned)</string>
+    <string name="ai_search_widget_label">AI Search Bar (ChatGPT Shortcut)</string>
+    <string name="ai_search_widget_hint">Ask AI / New chat…</string>
+    <string name="ai_search_widget_new_chat">New AI chat</string>
+    <string name="ai_search_widget_voice">Voice input</string>
 </resources>

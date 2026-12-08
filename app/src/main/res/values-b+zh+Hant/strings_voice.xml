@@ -177,7 +177,7 @@
     <string name="antigravity_login_open_browser">開啟 Google 授權</string>
     <string name="antigravity_login_browser_unavailable">找不到可以開啟 Google 授權的瀏覽器。</string>
     <string name="antigravity_native_login_instructions">在瀏覽器完成 Google 授權，如有提示，請將授權碼輸入下方終端。</string>
-    <string name="tts_service_label">Eta 系統語音（支援自訂聲線）</string>
+    <string name="tts_service_label">大肥魚（Eta 系統語音）</string>
     <string name="voice_i18n_field_custom_tts_api_key">自訂播報 API Key</string>
     <string name="voice_i18n_config_custom_speed_range">自訂語速須在 0.5～2 倍之間</string>
     <string name="speech_tts_custom">自訂（API Key / 閘道）</string>
@@ -187,4 +187,11 @@
     <string name="speech_voice_custom_dafeiyu">大肥魚（平靜）</string>
     <string name="speech_voice_custom_dafeiyu_happy">大肥魚（開心元氣）</string>
     <string name="speech_voice_custom_dafeiyu_tsundere">大肥魚（傲嬌）</string>
+    <string name="speech_voice_custom_klee">可莉（開源微調）</string>
+    <string name="speech_voice_custom_theresa">特蕾西婭（開源微調）</string>
+    <string name="speech_voice_custom_rosmontis">迷迭香（開源微調）</string>
+    <string name="ai_search_widget_label">AI 搜尋列（ChatGPT 捷徑）</string>
+    <string name="ai_search_widget_hint">開始新聊天…</string>
+    <string name="ai_search_widget_new_chat">建立 AI 對話</string>
+    <string name="ai_search_widget_voice">語音輸入</string>
 </resources>
