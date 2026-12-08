@@ -177,4 +177,5 @@
     <string name="antigravity_login_open_browser">Open Google authorization</string>
     <string name="antigravity_login_browser_unavailable">No browser is available to open Google authorization.</string>
     <string name="antigravity_native_login_instructions">Open Google in your browser, then enter the authorization code below if prompted.</string>
+    <string name="tts_service_label">Eta System TTS</string>
 </resources>

@@ -101,6 +101,7 @@ android {
 
     androidResources {
         localeFilters += listOf("en", "b+zh+Hans", "b+zh+Hant")
+        noCompress += "m4a"
     }
 
     packaging {

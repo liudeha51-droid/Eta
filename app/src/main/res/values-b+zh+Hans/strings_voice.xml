@@ -177,4 +177,5 @@
     <string name="antigravity_login_open_browser">打开 Google 授权</string>
     <string name="antigravity_login_browser_unavailable">找不到可以打开 Google 授权的浏览器。</string>
     <string name="antigravity_native_login_instructions">在浏览器完成 Google 授权，如有提示，把授权码输入下方终端。</string>
+    <string name="tts_service_label">Eta 系统语音（支持自定义声线）</string>
 </resources>

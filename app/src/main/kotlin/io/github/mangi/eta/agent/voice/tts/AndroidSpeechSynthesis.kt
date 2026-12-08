@@ -9,8 +9,10 @@ import io.github.mangi.eta.agent.voice.audio.SpeechErrorCode
 import io.github.mangi.eta.agent.voice.audio.SpeechFailure
 import io.github.mangi.eta.core.AppStrings
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 internal suspend fun speakWithAndroid(
@@ -18,6 +20,25 @@ internal suspend fun speakWithAndroid(
     chunks: List<String>,
     onFirstAudio: () -> Unit,
 ) {
+    val allMatched = chunks.mapNotNull { chunk ->
+        DaFeiYuOfflinePack.findExactOrClose(context, chunk)?.let { chunk to it }
+    }
+    if (allMatched.size == chunks.size && allMatched.isNotEmpty()) {
+        withContext(Dispatchers.IO) {
+            for ((index, pair) in allMatched.withIndex()) {
+                currentCoroutineContext().ensureActive()
+                val played = DaFeiYuOfflinePack.playDirect(
+                    context = context,
+                    entry = pair.second,
+                    stopRequested = { false },
+                    onFirstAudio = { if (index == 0) onFirstAudio() },
+                )
+                if (!played) break
+            }
+        }
+        return
+    }
+
     val initialized = CompletableDeferred<Int>()
     val engine = TextToSpeech(context.applicationContext) { initialized.complete(it) }
     try {
@@ -30,6 +51,18 @@ internal suspend fun speakWithAndroid(
         withTimeout(180_000) {
             for ((index, text) in chunks.withIndex()) {
                 currentCoroutineContext().ensureActive()
+                val packHit = DaFeiYuOfflinePack.findExactOrClose(context, text)
+                if (packHit != null) {
+                    val ok = withContext(Dispatchers.IO) {
+                        DaFeiYuOfflinePack.playDirect(
+                            context = context,
+                            entry = packHit,
+                            stopRequested = { false },
+                            onFirstAudio = { if (index == 0) onFirstAudio() },
+                        )
+                    }
+                    if (ok) continue
+                }
                 val id = "eta-${index}"
                 val completed = CompletableDeferred<Boolean>()
                 val listener = object : UtteranceProgressListener() {

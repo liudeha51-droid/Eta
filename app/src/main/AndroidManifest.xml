@@ -156,6 +156,18 @@
             android:foregroundServiceType="mediaPlayback" />
 
         <service
+            android:name=".agent.voice.tts.EtaSystemTtsService"
+            android:exported="true"
+            android:label="@string/tts_service_label">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech.tts"
+                android:resource="@xml/tts_engine" />
+        </service>
+
+        <service
             android:name=".agent.runtime.AgentRuntimeService"
             android:exported="false" />
 
