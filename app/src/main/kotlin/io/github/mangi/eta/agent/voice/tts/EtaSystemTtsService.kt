@@ -230,6 +230,7 @@ internal class EtaSystemTtsService : TextToSpeechService() {
                 add(rawSettings.tts)
             }
             listOf(
+                TtsProvider.CUSTOM,
                 TtsProvider.DEEPSEEK,
                 TtsProvider.GEMINI,
                 TtsProvider.QWEN,

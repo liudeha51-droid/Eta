@@ -41,12 +41,14 @@ internal fun SpeechConnectionSection(store: SpeechSettingsStore, synthesis: Bool
         return
     }
     when (store.settings.tts) {
-        TtsProvider.NONE, TtsProvider.ANDROID -> Unit
+        TtsProvider.NONE -> Unit
+        TtsProvider.ANDROID -> CustomTtsConnectionSection(store, optionalForAndroid = true)
         TtsProvider.QWEN, TtsProvider.DOUBAO -> QwenDoubaoConnectionSection(store, synthesis = true)
         TtsProvider.GEMINI -> GeminiConnectionSection(store)
         TtsProvider.MINIMAX -> MiniMaxConnectionSection(store)
         TtsProvider.MIMO -> MimoTtsConnectionSection(store)
         TtsProvider.DEEPSEEK -> DeepSeekTtsConnectionSection(store)
+        TtsProvider.CUSTOM -> CustomTtsConnectionSection(store, optionalForAndroid = false)
     }
 }
 

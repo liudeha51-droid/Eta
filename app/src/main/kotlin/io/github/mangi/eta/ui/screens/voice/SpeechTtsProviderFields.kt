@@ -105,6 +105,34 @@ internal fun DeepSeekTtsConnectionSection(store: SpeechSettingsStore) {
 }
 
 @Composable
+internal fun CustomTtsConnectionSection(store: SpeechSettingsStore, optionalForAndroid: Boolean = false) {
+    val config = store.settings.customTts
+    SpeechApiKeyConnectionSection(
+        baseUrl = config.baseUrl,
+        apiKey = store.credentials.customTts,
+        onBaseUrl = { store.edit(store.settings.copy(customTts = config.copy(baseUrl = it))) },
+        onApiKey = { store.credential(SpeechCredentialField.CUSTOM_TTS, it) },
+        note = stringResource(
+            if (optionalForAndroid) {
+                R.string.speech_android_custom_tts_connection_note
+            } else {
+                R.string.speech_custom_tts_connection_note
+            },
+        ),
+    ) {
+        if (!optionalForAndroid) {
+            SpeechFieldColumn {
+                SettingsTextField(
+                    label = stringResource(R.string.speech_tts_model),
+                    value = config.model,
+                    onChange = { store.edit(store.settings.copy(customTts = config.copy(model = it.trim()))) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun SpeechDeliveryFields(store: SpeechSettingsStore) {
     when (store.settings.tts) {
         TtsProvider.GEMINI, TtsProvider.MIMO -> {
@@ -124,19 +152,26 @@ internal fun SpeechDeliveryFields(store: SpeechSettingsStore) {
                 )
             }
         }
-        TtsProvider.MINIMAX -> {
-            val config = store.settings.minimaxTts
+        TtsProvider.MINIMAX, TtsProvider.CUSTOM -> {
+            val custom = store.settings.tts == TtsProvider.CUSTOM
+            val speed = if (custom) store.settings.customTts.speed else store.settings.minimaxTts.speed
             val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
-                .plus(config.speed).distinct().sorted()
+                .plus(speed).distinct().sorted()
             val items = speeds.map { "$it×" }
             GlassDropdownPreference(
                 title = stringResource(R.string.speech_speed),
                 items = items,
-                selectedIndex = speeds.indexOf(config.speed),
+                selectedIndex = speeds.indexOf(speed),
                 backdrop = currentGlassOverlayBackdrop(),
                 onSelectedIndexChange = { index ->
-                    speeds.getOrNull(index)?.let {
-                        store.edit(store.settings.copy(minimaxTts = config.copy(speed = it)))
+                    speeds.getOrNull(index)?.let { chosen ->
+                        store.edit(
+                            if (custom) {
+                                store.settings.copy(customTts = store.settings.customTts.copy(speed = chosen))
+                            } else {
+                                store.settings.copy(minimaxTts = store.settings.minimaxTts.copy(speed = chosen))
+                            },
+                        )
                     }
                 },
             )

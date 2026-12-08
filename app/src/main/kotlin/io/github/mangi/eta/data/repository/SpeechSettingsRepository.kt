@@ -114,6 +114,7 @@ internal object SpeechSettingsRepository {
             mimoTts = credentials.mimoTts,
             deepseekAsr = if (needAsrKey) provider.first else credentials.deepseekAsr,
             deepseekTts = if (needTtsKey) provider.first else credentials.deepseekTts,
+            customTts = credentials.customTts,
         )
         return resolvedSettings to resolvedCredentials
     }

@@ -13,7 +13,7 @@ enum class AsrProvider {
 }
 
 @Serializable
-enum class TtsProvider { NONE, QWEN, DOUBAO, GEMINI, MINIMAX, MIMO, DEEPSEEK, ANDROID }
+enum class TtsProvider { NONE, QWEN, DOUBAO, GEMINI, MINIMAX, MIMO, DEEPSEEK, CUSTOM, ANDROID }
 
 @Serializable
 enum class SpeechRegion { BEIJING, SINGAPORE }
@@ -98,6 +98,14 @@ data class DeepSeekTtsConfig(
 )
 
 @Serializable
+data class CustomTtsConfig(
+    val baseUrl: String = "",
+    val voice: String = "大肥鱼",
+    val model: String = "tts-1",
+    val speed: Float = 1f,
+)
+
+@Serializable
 data class SpeechOssConfig(
     val region: String = "cn-beijing",
     val endpoint: String = "https://oss-cn-beijing.aliyuncs.com",
@@ -132,6 +140,7 @@ data class SpeechSettings(
     val mimoTts: MimoTtsConfig = MimoTtsConfig(),
     val deepseekAsr: DeepSeekAsrConfig = DeepSeekAsrConfig(),
     val deepseekTts: DeepSeekTtsConfig = DeepSeekTtsConfig(),
+    val customTts: CustomTtsConfig = CustomTtsConfig(),
 ) {
     companion object {
         const val DEFAULT_AUTO_SEND_SILENCE_MS = 2_000
@@ -141,7 +150,7 @@ data class SpeechSettings(
 
 internal enum class SpeechCredentialField {
     QWEN_ASR, QWEN_TTS, DOUBAO_ASR, DOUBAO_TTS, GEMINI_TTS, MINIMAX_TTS, OSS_KEY_ID, OSS_KEY_SECRET,
-    MIMO_ASR, MIMO_TTS, DEEPSEEK_ASR, DEEPSEEK_TTS,
+    MIMO_ASR, MIMO_TTS, DEEPSEEK_ASR, DEEPSEEK_TTS, CUSTOM_TTS,
 }
 
 /** 凭据不属于 Settings，避免被普通配置导出或调试输出带出。 */
@@ -159,6 +168,7 @@ class SpeechCredentials(
     val mimoTts: String = "",
     val deepseekAsr: String = "",
     val deepseekTts: String = "",
+    val customTts: String = "",
 ) {
     internal fun withValue(field: SpeechCredentialField, value: String): SpeechCredentials = SpeechCredentials(
         qwenAsr = if (field == SpeechCredentialField.QWEN_ASR) value else qwenAsr,
@@ -173,6 +183,7 @@ class SpeechCredentials(
         mimoTts = if (field == SpeechCredentialField.MIMO_TTS) value else mimoTts,
         deepseekAsr = if (field == SpeechCredentialField.DEEPSEEK_ASR) value else deepseekAsr,
         deepseekTts = if (field == SpeechCredentialField.DEEPSEEK_TTS) value else deepseekTts,
+        customTts = if (field == SpeechCredentialField.CUSTOM_TTS) value else customTts,
     )
 
     override fun toString(): String = "SpeechCredentials(redacted)"

@@ -26,6 +26,7 @@ internal suspend fun synthesizeSpeech(settings: SpeechSettings, credentials: Spe
         TtsProvider.MINIMAX -> return@withTimeout synthesizeMiniMax(settings.minimaxTts, credentials.minimaxTts, text, onAudio)
         TtsProvider.MIMO -> return@withTimeout synthesizeMimo(settings.mimoTts, credentials.mimoTts, text, onAudio)
         TtsProvider.DEEPSEEK -> return@withTimeout synthesizeDeepSeek(settings.deepseekTts, credentials.deepseekTts, text, onAudio)
+        TtsProvider.CUSTOM -> return@withTimeout synthesizeCustom(settings.customTts, credentials.customTts, text, onAudio)
         TtsProvider.NONE, TtsProvider.ANDROID -> throw SpeechFailure(
             SpeechErrorCode.CONFIGURATION,
             AppStrings.get(R.string.voice_i18n_tts_provider_not_selected, "请先选择语音播报服务"),

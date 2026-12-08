@@ -123,6 +123,17 @@ internal fun validateSpeechSettings(
                 required(settings.deepseekTts.voice, R.string.voice_i18n_field_voice, "音色")
                 speechBaseUrl(settings.deepseekTts.baseUrl)
             }
+            TtsProvider.CUSTOM -> {
+                required(secrets.customTts, R.string.voice_i18n_field_custom_tts_api_key, "自定义播报 API Key")
+                required(settings.customTts.voice, R.string.voice_i18n_field_voice, "音色")
+                speechBaseUrl(settings.customTts.baseUrl)
+                if (settings.customTts.speed !in 0.5f..2f) {
+                    throw SpeechFailure(
+                        SpeechErrorCode.CONFIGURATION,
+                        AppStrings.get(R.string.voice_i18n_config_custom_speed_range, "自定义语速须在 0.5～2 倍之间"),
+                    )
+                }
+            }
         }
     } else when (settings.asr) {
         AsrProvider.GEMINI -> if (!hasGeminiVoiceProvider) throw SpeechFailure(

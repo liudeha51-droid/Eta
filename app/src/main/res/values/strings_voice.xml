@@ -178,4 +178,13 @@
     <string name="antigravity_login_browser_unavailable">No browser is available to open Google authorization.</string>
     <string name="antigravity_native_login_instructions">Open Google in your browser, then enter the authorization code below if prompted.</string>
     <string name="tts_service_label">Eta System TTS</string>
+    <string name="voice_i18n_field_custom_tts_api_key">Custom TTS API Key</string>
+    <string name="voice_i18n_config_custom_speed_range">Custom speed must be between 0.5x and 2x</string>
+    <string name="speech_tts_custom">Custom (API Key / Gateway)</string>
+    <string name="speech_custom_tts_connection_note">Calls /v1/audio/speech on an OpenAI-compatible or DaFeiYu gateway with Bearer auth (24kHz PCM output).</string>
+    <string name="speech_android_custom_tts_connection_note">Optional: configure a custom API Key and server URL for Eta System TTS fallback when offline presets do not match. Leave blank to use only local voice packs and device TTS.</string>
+    <string name="speech_custom_voice_note">Pick a DaFeiYu emotion preset or switch to Custom to enter any server voice ID.</string>
+    <string name="speech_voice_custom_dafeiyu">DaFeiYu (Neutral)</string>
+    <string name="speech_voice_custom_dafeiyu_happy">DaFeiYu (Lively)</string>
+    <string name="speech_voice_custom_dafeiyu_tsundere">DaFeiYu (Tsundere)</string>
 </resources>

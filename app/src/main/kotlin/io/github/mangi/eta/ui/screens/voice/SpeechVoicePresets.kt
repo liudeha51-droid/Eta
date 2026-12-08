@@ -88,6 +88,12 @@ internal object SpeechVoicePresets {
         SpeechVoicePreset("tide", R.string.speech_voice_deepseek_tide, R.string.speech_voice_male),
     )
 
+    private val custom = listOf(
+        SpeechVoicePreset("大肥鱼", R.string.speech_voice_custom_dafeiyu, R.string.speech_voice_female),
+        SpeechVoicePreset("大肥鱼_happy", R.string.speech_voice_custom_dafeiyu_happy, R.string.speech_voice_upbeat),
+        SpeechVoicePreset("大肥鱼_tsundere", R.string.speech_voice_custom_dafeiyu_tsundere, R.string.speech_voice_youthful),
+    )
+
     fun forProvider(provider: TtsProvider): List<SpeechVoicePreset> = when (provider) {
         TtsProvider.QWEN -> qwen
         TtsProvider.DOUBAO -> doubao
@@ -95,6 +101,7 @@ internal object SpeechVoicePresets {
         TtsProvider.MINIMAX -> minimax
         TtsProvider.MIMO -> mimo
         TtsProvider.DEEPSEEK -> deepseek
+        TtsProvider.CUSTOM -> custom
         TtsProvider.NONE, TtsProvider.ANDROID -> emptyList()
     }
 }

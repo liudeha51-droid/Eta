@@ -17,29 +17,34 @@ import androidx.compose.runtime.setValue
 @Composable
 internal fun SpeechVoiceSection(store: SpeechSettingsStore) {
     val settings = store.settings
+    if (settings.tts == TtsProvider.NONE) return
+    val androidMode = settings.tts == TtsProvider.ANDROID
     val voice = when (settings.tts) {
-        TtsProvider.NONE, TtsProvider.ANDROID -> return
+        TtsProvider.NONE -> return
         TtsProvider.QWEN -> settings.qwenVoice
         TtsProvider.DOUBAO -> settings.doubaoVoice
         TtsProvider.GEMINI -> settings.geminiTts.voice
         TtsProvider.MINIMAX -> settings.minimaxTts.voice
         TtsProvider.MIMO -> settings.mimoTts.voice
         TtsProvider.DEEPSEEK -> settings.deepseekTts.voice
+        TtsProvider.CUSTOM, TtsProvider.ANDROID -> settings.customTts.voice
     }
-    val presets = SpeechVoicePresets.forProvider(settings.tts)
+    val presetProvider = if (androidMode) TtsProvider.CUSTOM else settings.tts
+    val presets = SpeechVoicePresets.forProvider(presetProvider)
     val presetIndex = presets.indexOfFirst { it.id == voice }
     var editingCustom by rememberSaveable(settings.tts) { mutableStateOf(false) }
     val custom = editingCustom || presetIndex < 0
     val change: (String) -> Unit = {
         store.edit(
             when (settings.tts) {
-                TtsProvider.NONE, TtsProvider.ANDROID -> settings
+                TtsProvider.NONE -> settings
                 TtsProvider.QWEN -> settings.copy(qwenVoice = it)
                 TtsProvider.DOUBAO -> settings.copy(doubaoVoice = it)
                 TtsProvider.GEMINI -> settings.copy(geminiTts = settings.geminiTts.copy(voice = it))
                 TtsProvider.MINIMAX -> settings.copy(minimaxTts = settings.minimaxTts.copy(voice = it))
                 TtsProvider.MIMO -> settings.copy(mimoTts = settings.mimoTts.copy(voice = it))
                 TtsProvider.DEEPSEEK -> settings.copy(deepseekTts = settings.deepseekTts.copy(voice = it))
+                TtsProvider.CUSTOM, TtsProvider.ANDROID -> settings.copy(customTts = settings.customTts.copy(voice = it))
             },
         )
     }
@@ -85,7 +90,8 @@ internal fun SpeechVoiceSection(store: SpeechSettingsStore) {
                     TtsProvider.MINIMAX -> R.string.speech_minimax_voice_note
                     TtsProvider.MIMO -> R.string.speech_mimo_voice_note
                     TtsProvider.DEEPSEEK -> R.string.speech_deepseek_voice_note
-                    TtsProvider.NONE, TtsProvider.ANDROID -> error("No configurable voice")
+                    TtsProvider.CUSTOM, TtsProvider.ANDROID -> R.string.speech_custom_voice_note
+                    TtsProvider.NONE -> error("No configurable voice")
                 },
             ),
         )

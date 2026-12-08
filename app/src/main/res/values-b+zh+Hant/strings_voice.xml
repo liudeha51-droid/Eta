@@ -178,4 +178,13 @@
     <string name="antigravity_login_browser_unavailable">找不到可以開啟 Google 授權的瀏覽器。</string>
     <string name="antigravity_native_login_instructions">在瀏覽器完成 Google 授權，如有提示，請將授權碼輸入下方終端。</string>
     <string name="tts_service_label">Eta 系統語音（支援自訂聲線）</string>
+    <string name="voice_i18n_field_custom_tts_api_key">自訂播報 API Key</string>
+    <string name="voice_i18n_config_custom_speed_range">自訂語速須在 0.5～2 倍之間</string>
+    <string name="speech_tts_custom">自訂（API Key / 閘道）</string>
+    <string name="speech_custom_tts_connection_note">使用 Bearer Key 呼叫 OpenAI /v1/audio/speech 相容閘道或自建大肥魚服務（輸出 24kHz PCM）。</string>
+    <string name="speech_android_custom_tts_connection_note">選填：在此直接填寫自訂 API Key 與伺服器網址，作為 Eta 系統語音未命中離線包時的雲端合成後端；留空則僅用本地離線語音包。</string>
+    <string name="speech_custom_voice_note">可選大肥魚情緒預設，或切換「自訂」填寫任意伺服器端音色 ID。</string>
+    <string name="speech_voice_custom_dafeiyu">大肥魚（平靜）</string>
+    <string name="speech_voice_custom_dafeiyu_happy">大肥魚（開心元氣）</string>
+    <string name="speech_voice_custom_dafeiyu_tsundere">大肥魚（傲嬌）</string>
 </resources>

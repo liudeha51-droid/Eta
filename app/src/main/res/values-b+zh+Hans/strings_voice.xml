@@ -178,4 +178,13 @@
     <string name="antigravity_login_browser_unavailable">找不到可以打开 Google 授权的浏览器。</string>
     <string name="antigravity_native_login_instructions">在浏览器完成 Google 授权，如有提示，把授权码输入下方终端。</string>
     <string name="tts_service_label">Eta 系统语音（支持自定义声线）</string>
+    <string name="voice_i18n_field_custom_tts_api_key">自定义播报 API Key</string>
+    <string name="voice_i18n_config_custom_speed_range">自定义语速须在 0.5～2 倍之间</string>
+    <string name="speech_tts_custom">自定义（API Key / 网关）</string>
+    <string name="speech_custom_tts_connection_note">使用 Bearer Key 调用 OpenAI /v1/audio/speech 兼容网关或自建大肥鱼服务（输出 24kHz PCM）。</string>
+    <string name="speech_android_custom_tts_connection_note">可选：在此直接填写自定义 API Key 与服务器地址，作为 Eta 系统语音未命中离线包时的云端合成后端；留空则仅用本地离线语音包。</string>
+    <string name="speech_custom_voice_note">可选大肥鱼情绪预设，或切换“自定义”填写任意服务端音色 ID。</string>
+    <string name="speech_voice_custom_dafeiyu">大肥鱼（平静）</string>
+    <string name="speech_voice_custom_dafeiyu_happy">大肥鱼（开心元气）</string>
+    <string name="speech_voice_custom_dafeiyu_tsundere">大肥鱼（傲娇）</string>
 </resources>
