@@ -1,0 +1,7 @@
+<resources>
+    <string name="antigravity_signed_in">已登录 Google Antigravity</string>
+    <string name="antigravity_account_hint">使用 Google 账号登录 Antigravity</string>
+    <string name="antigravity_return_hint">请在浏览器完成授权后返回。若授权页提示复制，请点一下复制。</string>
+    <string name="antigravity_test_ok">已读取 %1$d 个模型，%2$s 已回复。</string>
+    <string name="antigravity_test_failed">已读取 %1$d 个模型。对话检测失败：%2$s</string>
+</resources>

@@ -129,7 +129,7 @@ internal fun SpeechRecognitionScreen(onBack: () -> Unit, onOpenOss: () -> Unit) 
             SpeechSaveBlock(store) {
                 validateSpeechSettings(
                     store.settings, store.credentials, synthesis = false,
-                    hasGeminiVoiceProvider = store.hasGeminiVoiceProvider,
+                    hasGeminiVoiceProvider = store.hasGeminiAsrProvider,
                     hasCodexVoiceProvider = store.hasCodexVoiceProvider,
                 )
             }

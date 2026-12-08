@@ -25,8 +25,11 @@ internal fun GeminiConnectionSection(store: SpeechSettingsStore) {
         onBaseUrl = { store.edit(store.settings.copy(geminiTts = config.copy(baseUrl = it))) },
         onApiKey = { store.credential(SpeechCredentialField.GEMINI_TTS, it) },
         note = stringResource(
-            if (store.hasGeminiVoiceProvider) R.string.speech_gemini_tts_provider_available
-            else R.string.speech_gemini_connection_note,
+            when {
+                store.hasGeminiVoiceProvider -> R.string.speech_gemini_tts_provider_available
+                store.hasGeminiAsrProvider -> R.string.speech_gemini_tts_antigravity_note
+                else -> R.string.speech_gemini_connection_note
+            },
         ),
     ) {
         GlassDropdownPreference(

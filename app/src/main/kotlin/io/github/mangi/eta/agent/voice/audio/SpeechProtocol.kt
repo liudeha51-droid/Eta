@@ -127,7 +127,7 @@ internal fun validateSpeechSettings(
     } else when (settings.asr) {
         AsrProvider.GEMINI -> if (!hasGeminiVoiceProvider) throw SpeechFailure(
             SpeechErrorCode.CONFIGURATION,
-            AppStrings.get(R.string.speech_gemini_asr_requires_provider, "请先在模型提供商中配置 Gemini AI Studio。"),
+            AppStrings.get(R.string.speech_gemini_asr_requires_provider, "请先在模型提供商中配置 Gemini AI Studio 或登录 Google Antigravity。"),
         )
         AsrProvider.CODEX -> if (!hasCodexVoiceProvider) throw SpeechFailure(
             SpeechErrorCode.CONFIGURATION,

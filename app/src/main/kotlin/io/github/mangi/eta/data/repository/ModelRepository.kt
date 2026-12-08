@@ -156,7 +156,8 @@ internal object ModelRepository {
             val binding = catalog.accountBinding
             if (ProviderAuthModes.isOAuth(provider.authMode)) {
                 if (binding == null || binding.providerId != provider.id || binding.authMode != provider.authMode ||
-                    !ProviderCredentialRepository.isCurrent(binding)
+                    !(if (binding.authMode == ProviderAuthModes.ANTIGRAVITY) io.github.mangi.eta.agent.auth.AntigravityAccount.isCurrent(binding)
+                        else ProviderCredentialRepository.isCurrent(binding))
                 ) {
                     throw ProviderAuthException(
                         "oauth_session_changed",

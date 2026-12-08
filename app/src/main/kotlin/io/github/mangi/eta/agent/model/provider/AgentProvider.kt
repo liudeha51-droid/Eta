@@ -29,6 +29,7 @@ internal data class ProviderCapabilities(
 )
 
 internal enum class EndpointKind {
+    ANTIGRAVITY,
     CHAT_COMPLETIONS,
     RESPONSES,
     ANTHROPIC_MESSAGES,

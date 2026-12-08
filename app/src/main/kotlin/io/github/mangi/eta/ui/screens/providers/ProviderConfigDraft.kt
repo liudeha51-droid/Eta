@@ -147,6 +147,7 @@ internal fun buildUpdatedProvider(
             hostedWebSearchEnabled = hostedWebSearchEnabled,
         )
         is GeminiProviderSetting -> source.copy(
+            authMode = authMode,
             customHeaders = customHeaders.map { it.copy(name = it.name.trim()) },
             name = name.trim(),
             baseUrl = baseUrl.trim(),
@@ -211,7 +212,8 @@ internal fun ProviderConfigDraft.withGeminiEndpointMode(mode: String): ProviderC
 }
 
 internal fun providerAccountAuthMode(provider: ProviderSetting): String? {
-    if (provider is AnthropicProviderSetting || provider is GeminiProviderSetting) return null
+    if (provider is GeminiProviderSetting) return if (provider.id.isNotBlank()) ProviderAuthModes.ANTIGRAVITY else null
+    if (provider is AnthropicProviderSetting) return null
     if (ProviderAuthModes.isOAuth(provider.authMode)) return provider.authMode
     return when (ProviderSourceRegistry.resolve(provider)) {
         ProviderSourceTypes.OPENAI -> ProviderAuthModes.OPENAI_CHATGPT
@@ -221,6 +223,7 @@ internal fun providerAccountAuthMode(provider: ProviderSetting): String? {
 }
 
 internal fun ProviderConfigDraft.withAuthMode(mode: String, provider: ProviderSetting): ProviderConfigDraft {
+    if (provider is GeminiProviderSetting) return copy(authMode = mode)
     val profile = ProviderConnectionProfile.forAuthMode(mode)
     if (profile != null) return copy(
         authMode = mode,
@@ -250,7 +253,7 @@ internal fun validateProviderDraft(context: android.content.Context, draft: Prov
     if (uri == null || uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) {
         return context.getString(R.string.page_base_url_must_be_a_valid_http_s_address_0e7d58)
     }
-    if (draft.endpointMode == GeminiEndpointMode.VERTEX_AI) {
+    if (draft.authMode != ProviderAuthModes.ANTIGRAVITY && draft.endpointMode == GeminiEndpointMode.VERTEX_AI) {
         try {
             ProviderUrls.validateVertexChatEndpoint(draft.baseUrl, draft.vertexProject, draft.vertexLocation)
         } catch (failure: IllegalArgumentException) {

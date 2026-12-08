@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import io.github.mangi.eta.R
+import io.github.mangi.eta.agent.auth.AntigravityAccount
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.datastore.SettingsDataStore
 import io.github.mangi.eta.data.model.AsrProvider
@@ -41,6 +42,16 @@ internal object SpeechSettingsRepository {
             it.isEnabled && !it.isVertexAi && it.apiKey.isNotBlank() &&
                 it.baseUrl.trim().trimEnd('/') == GeminiProviderSetting.DEFAULT_BASE_URL
         }
+
+    suspend fun antigravityGeminiVoiceProvider(): GeminiProviderSetting? = withContext(Dispatchers.IO) {
+        if (AntigravityAccount.summary() == null) return@withContext null
+        ProviderRepository.allProviders().filterIsInstance<GeminiProviderSetting>().firstOrNull {
+            it.isEnabled && !it.isVertexAi && it.authMode == ProviderAuthModes.ANTIGRAVITY
+        }
+    }
+
+    suspend fun hasGeminiAsrProvider(): Boolean =
+        geminiVoiceProvider() != null || antigravityGeminiVoiceProvider() != null
 
     suspend fun codexVoiceProviderId(): String? = withContext(Dispatchers.IO) {
         ProviderRepository.allProviders().firstOrNull {

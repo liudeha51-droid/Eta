@@ -37,17 +37,26 @@ internal fun ProviderAccountControls(
     val account = state.account
     val loggedIn = account != null && !account.needsReauthentication
     val needsLogin = !loggedIn || !account.planEnabled
-    val brand = if (authMode == ProviderAuthModes.XAI_GROK) "Grok" else "Codex"
+    val brand = when (authMode) {
+        ProviderAuthModes.ANTIGRAVITY -> "Google"
+        ProviderAuthModes.XAI_GROK -> "Grok"
+        else -> "Codex"
+    }
     val title = account?.email ?: account?.displayName ?: stringResource(R.string.provider_i18n_account_title, brand)
     val summary = browserError ?: state.message ?: when (state.phase) {
         ProviderLoginPhase.Loading -> stringResource(R.string.provider_i18n_login_loading)
         ProviderLoginPhase.Saving -> stringResource(R.string.provider_i18n_login_saving)
         ProviderLoginPhase.Disconnecting -> stringResource(R.string.provider_i18n_login_disconnecting)
         ProviderLoginPhase.Authorizing -> stringResource(
-            if (prompt == null) R.string.provider_i18n_login_preparing else R.string.provider_i18n_login_browser_prompt,
+            when {
+                prompt == null -> R.string.provider_i18n_login_preparing
+                authMode == ProviderAuthModes.ANTIGRAVITY -> R.string.antigravity_return_hint
+                else -> R.string.provider_i18n_login_browser_prompt
+            },
         )
         ProviderLoginPhase.SyncingModels -> stringResource(R.string.provider_i18n_login_syncing_models)
         ProviderLoginPhase.Idle -> when {
+            authMode == ProviderAuthModes.ANTIGRAVITY -> stringResource(if (loggedIn) R.string.antigravity_signed_in else R.string.antigravity_account_hint)
             account == null -> stringResource(
                 if (authMode == ProviderAuthModes.OPENAI_CHATGPT) {
                     R.string.provider_i18n_login_chatgpt_hint
@@ -109,11 +118,27 @@ internal fun ProviderAccountControls(
     }
 }
 
-internal fun openProviderAccountLink(context: Context, url: String): String? = try {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    null
-} catch (_: ActivityNotFoundException) {
-    context.getString(R.string.provider_i18n_no_browser)
-} catch (_: SecurityException) {
-    context.getString(R.string.provider_i18n_cannot_open_browser)
+internal fun openProviderAccountLink(context: Context, url: String): String? {
+    val parsed = Uri.parse(url)
+    val intent = Intent(Intent.ACTION_VIEW, parsed).addCategory(Intent.CATEGORY_BROWSABLE)
+    val candidates = if (parsed.host == "accounts.google.com") {
+        listOf(Intent(intent).setPackage("com.android.chrome"), intent)
+    } else {
+        listOf(intent)
+    }
+    var securityFailure = false
+    for (candidate in candidates) {
+        try {
+            context.startActivity(candidate)
+            return null
+        } catch (_: ActivityNotFoundException) {
+            continue
+        } catch (_: SecurityException) {
+            securityFailure = true
+            continue
+        }
+    }
+    return context.getString(
+        if (securityFailure) R.string.provider_i18n_cannot_open_browser else R.string.provider_i18n_no_browser,
+    )
 }

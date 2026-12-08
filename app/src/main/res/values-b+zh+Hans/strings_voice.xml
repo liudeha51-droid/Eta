@@ -157,13 +157,14 @@
     <string name="speech_asr_gemini">Gemini</string>
     <string name="speech_asr_codex">Codex（ChatGPT）</string>
     <string name="speech_tts_android">Android 系统播报</string>
-    <string name="speech_asr_note_gemini">复用 Eta 模型提供商中的 Gemini AI Studio 凭据，录音结束后转写。</string>
+    <string name="speech_asr_note_gemini">复用 Eta 模型提供商中的 Gemini AI Studio 凭据或已登录的 Antigravity Google 账号，录音结束后转写。</string>
     <string name="speech_asr_note_codex">复用 Eta 中已经登录 Codex 的 ChatGPT 账号，录音结束后转写。</string>
-    <string name="speech_gemini_asr_requires_provider">请先在模型提供商中配置 Gemini AI Studio。</string>
+    <string name="speech_gemini_asr_requires_provider">请先在模型提供商中配置 Gemini AI Studio 或登录 Google Antigravity。</string>
     <string name="speech_codex_asr_requires_account">请先在模型提供商中登录 Codex。</string>
     <string name="speech_codex_asr_auth_failed">Codex 听写认证失败，请检查账号权限或重新登录。</string>
     <string name="speech_account_asr_recording_too_large">录音过长，请缩短后重试。</string>
     <string name="speech_gemini_tts_provider_available">使用官方地址且留空 API Key 时，会复用模型提供商中的 Gemini AI Studio Key。</string>
+    <string name="speech_gemini_tts_antigravity_note">当前已登录的 Antigravity 账号可用于对话与语音识别；Gemini 语音播报（gemini-3.8-flash-tts）暂不支持 Antigravity OAuth，需填写 AI Studio API Key 或改用“Android 系统播报”。</string>
     <string name="speech_android_tts_unavailable">系统语音播报不可用，请检查 Android 的文字转语音设置。</string>
     <string name="assistant_chatgpt_voice_open">打开 ChatGPT 语音</string>
     <string name="assistant_chatgpt_voice_summary">在官方 ChatGPT App 中使用已经登录的账号对话。</string>

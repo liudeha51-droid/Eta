@@ -87,7 +87,18 @@ internal fun ProviderConnectionFields(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    if (provider is GeminiProviderSetting) {
+    if (accountMode != null) {
+        GlassSpinnerPreference(
+            title = authMethodTitle,
+            items = listOf(DropdownItem(text = "API Key"), DropdownItem(text = accountLoginLabel)),
+            selectedIndex = if (oauth) 1 else 0,
+            enabled = enabled,
+            onSelectedIndexChange = { index ->
+                onDraftChange(draft.withAuthMode(if (index == 0) ProviderAuthModes.API_KEY else accountMode, provider))
+            },
+        )
+    }
+    if (provider is GeminiProviderSetting && !oauth) {
         GlassSpinnerPreference(
             title = geminiPlatformTitle,
             items = listOf(
@@ -103,17 +114,6 @@ internal fun ProviderConnectionFields(
                         if (index == 1) GeminiEndpointMode.VERTEX_AI else GeminiEndpointMode.AI_STUDIO,
                     ),
                 )
-            },
-        )
-    }
-    if (accountMode != null) {
-        GlassSpinnerPreference(
-            title = authMethodTitle,
-            items = listOf(DropdownItem(text = "API Key"), DropdownItem(text = accountLoginLabel)),
-            selectedIndex = if (oauth) 1 else 0,
-            enabled = enabled,
-            onSelectedIndexChange = { index ->
-                onDraftChange(draft.withAuthMode(if (index == 0) ProviderAuthModes.API_KEY else accountMode, provider))
             },
         )
     }
@@ -196,7 +196,7 @@ internal fun ProviderConnectionFields(
             )
         }
     }
-    if (showWebSearchSwitch) {
+    if (showWebSearchSwitch && draft.authMode != ProviderAuthModes.ANTIGRAVITY) {
         SwitchPreference(
             title = if (provider is GeminiProviderSetting) "Google Search" else stringResource(R.string.ui_server_side_web_search_ddb8e0),
             summary = if (provider is GeminiProviderSetting) null

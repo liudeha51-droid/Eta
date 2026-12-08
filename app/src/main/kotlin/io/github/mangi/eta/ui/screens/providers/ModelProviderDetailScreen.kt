@@ -293,6 +293,28 @@ private fun ProviderConfigTab(
     var pendingInterruption by remember(provider.id) { mutableStateOf(loginInProgress) }
     val loginStore = remember(provider.id, scope) { ProviderLoginStore(provider.id, scope) }
     val loginState by loginStore.state.collectAsStateWithLifecycle()
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (loginState.authMode == io.github.mangi.eta.data.model.ProviderAuthModes.ANTIGRAVITY && loginState.prompt != null) {
+        DisposableEffect(view, loginState.prompt) {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            fun readPendingCode() {
+                if (!view.hasWindowFocus()) return
+                val timestamp = clipboard.primaryClipDescription?.timestamp ?: return
+                val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context) ?: return
+                loginStore.acceptGoogleClipboard(text.toString(), timestamp)
+            }
+            val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                if (focused) view.post { readPendingCode() }
+            }
+            val clipListener = android.content.ClipboardManager.OnPrimaryClipChangedListener { readPendingCode() }
+            view.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
+            clipboard.addPrimaryClipChangedListener(clipListener)
+            onDispose {
+                view.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
+                clipboard.removePrimaryClipChangedListener(clipListener)
+            }
+        }
+    }
     var browserError by remember(loginState.prompt) { mutableStateOf<String?>(null) }
     val openBrowser: () -> Unit = {
         loginState.prompt?.let { browserError = openProviderAccountLink(context, it.authorizationUrl) }
@@ -412,7 +434,11 @@ private fun ProviderConfigTab(
                 ProviderConnectionFields(
                     provider = provider,
                     draft = draft,
-                    onDraftChange = onDraftChange,
+                    onDraftChange = { next ->
+                        onDraftChange(next)
+                        if (!isNew && next.authMode != draft.authMode && next.authMode == io.github.mangi.eta.data.model.ProviderAuthModes.ANTIGRAVITY &&
+                            io.github.mangi.eta.agent.auth.AntigravityAccount.summary() != null) loginStore.login(next.toProvider(provider))
+                    },
                     loginState = loginState,
                     enabled = !isWorking && !loginState.isBusy,
                     browserError = browserError,
@@ -613,6 +639,26 @@ private suspend fun testConnection(
     context: android.content.Context,
     provider: ProviderSetting,
 ): String {
+    if (provider is GeminiProviderSetting && provider.authMode == io.github.mangi.eta.data.model.ProviderAuthModes.ANTIGRAVITY) {
+        val models = RemoteModelFetcher.fetch(provider).getOrElse {
+            return context.getString(R.string.provider_error, it.message ?: it.javaClass.simpleName)
+        }
+        val selected = provider.models.firstOrNull { it.id == RuntimeConfigRepository.cachedSelectedModelId() }?.modelId
+        val model = models.firstOrNull { it.modelId == selected } ?: models.first()
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val controller = io.github.mangi.eta.agent.runtime.AgentRunController()
+            kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+                continuation.invokeOnCancellation { controller.cancel() }
+                val result = try {
+                    io.github.mangi.eta.agent.auth.AntigravityAccount.reply(model.modelId, "Reply with OK.", controller)
+                    context.getString(R.string.antigravity_test_ok, models.size, model.displayName)
+                } catch (failure: Exception) {
+                    context.getString(R.string.antigravity_test_failed, models.size, failure.message ?: failure.javaClass.simpleName)
+                }
+                continuation.resumeWith(Result.success(result))
+            }
+        }
+    }
     if (provider is GeminiProviderSetting && provider.isVertexAi) {
         val selectedModelId = RuntimeConfigRepository.cachedSelectedModelId()
             ?.takeIf { selected -> provider.models.any { it.id == selected && it.isEnabled } }

@@ -35,6 +35,8 @@ internal class SpeechSettingsStore(
         private set
     var hasGeminiVoiceProvider by mutableStateOf(false)
         private set
+    var hasGeminiAsrProvider by mutableStateOf(false)
+        private set
     var hasCodexVoiceProvider by mutableStateOf(false)
         private set
     var saving by mutableStateOf(false)
@@ -55,6 +57,7 @@ internal class SpeechSettingsStore(
                 settings = SpeechSettingsRepository.settings()
                 hasProviderDeepSeekKey = SpeechSettingsRepository.deepSeekProviderCredentials() != null
                 hasGeminiVoiceProvider = SpeechSettingsRepository.geminiVoiceProvider() != null
+                hasGeminiAsrProvider = SpeechSettingsRepository.hasGeminiAsrProvider()
                 hasCodexVoiceProvider = SpeechSettingsRepository.codexVoiceProviderId() != null
                 try {
                     credentials = SpeechSettingsRepository.credentials(context)

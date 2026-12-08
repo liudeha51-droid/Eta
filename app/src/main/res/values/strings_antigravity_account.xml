@@ -1,0 +1,7 @@
+<resources>
+    <string name="antigravity_signed_in">Signed in to Google Antigravity</string>
+    <string name="antigravity_account_hint">Use your Google account with Antigravity</string>
+    <string name="antigravity_return_hint">Finish in the browser, then return here. If prompted, use Copy on the Google callback page.</string>
+    <string name="antigravity_test_ok">%1$d models available. %2$s responded.</string>
+    <string name="antigravity_test_failed">%1$d models available. Chat request failed. %2$s</string>
+</resources>

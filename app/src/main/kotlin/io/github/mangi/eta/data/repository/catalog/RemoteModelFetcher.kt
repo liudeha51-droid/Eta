@@ -1,5 +1,7 @@
 package io.github.mangi.eta.data.repository.catalog
 
+import io.github.mangi.eta.agent.auth.AntigravityAccount
+import io.github.mangi.eta.data.model.ProviderAuthModes
 import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.auth.ProviderAuthException
 import io.github.mangi.eta.agent.auth.ProviderCredentialBinding
@@ -93,8 +95,11 @@ internal object RemoteModelFetcher {
             try {
                 controller.throwIfCancelled()
                 val profile = ProviderConnectionProfile.forAuthMode(provider.authMode)
-                val binding = profile?.let { credentials.binding(provider.id, provider.authMode) }
+                val antigravity = provider is GeminiProviderSetting && provider.authMode == ProviderAuthModes.ANTIGRAVITY
+                val binding = if (antigravity) AntigravityAccount.binding(provider.id)
+                    else profile?.let { credentials.binding(provider.id, provider.authMode) }
                 val fetched = when {
+                    antigravity -> AntigravityAccount.models(controller)
                     provider is GeminiProviderSetting -> GeminiModelCatalog.fetch(
                         provider, controller, maxBytes = MAX_CATALOG_BYTES,
                     ) { request, maxBytes ->
@@ -105,7 +110,7 @@ internal object RemoteModelFetcher {
                 }
                 val models = if (profile == ProviderConnectionProfile.OPENAI_CODEX) fetched else fetched.filter(::isChatCapableModel)
                 controller.throwIfCancelled()
-                if (binding != null && !credentials.isCurrent(binding)) {
+                if (binding != null && !(if (antigravity) AntigravityAccount.isCurrent(binding) else credentials.isCurrent(binding))) {
                     throw ProviderAuthException(
                         "oauth_session_changed",
                         AppStrings.get(

@@ -28,9 +28,10 @@ internal object GeminiEndpointMode {
 internal object ProviderAuthModes {
     const val API_KEY = "api_key"
     const val OPENAI_CHATGPT = "openai_chatgpt"
+    const val ANTIGRAVITY = "google_antigravity"
     const val XAI_GROK = "xai_grok"
 
-    fun isOAuth(mode: String): Boolean = mode == OPENAI_CHATGPT || mode == XAI_GROK
+    fun isOAuth(mode: String): Boolean = mode == OPENAI_CHATGPT || mode == XAI_GROK || mode == ANTIGRAVITY
 }
 
 internal object ProviderSourceTypes {
@@ -134,8 +135,8 @@ data class GeminiProviderSetting(
     val endpointMode: String = GeminiEndpointMode.AI_STUDIO,
     val vertexProject: String = "",
     val vertexLocation: String = DEFAULT_VERTEX_LOCATION,
+    override val authMode: String = ProviderAuthModes.API_KEY,
 ) : ProviderSetting {
-    override val authMode: String get() = ProviderAuthModes.API_KEY
 
     val isVertexAi: Boolean
         get() = GeminiEndpointMode.normalize(endpointMode) == GeminiEndpointMode.VERTEX_AI

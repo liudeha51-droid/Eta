@@ -157,13 +157,14 @@
     <string name="speech_asr_gemini">Gemini</string>
     <string name="speech_asr_codex">Codex (ChatGPT)</string>
     <string name="speech_tts_android">Android system voice</string>
-    <string name="speech_asr_note_gemini">Uses your Gemini AI Studio model credentials in Eta. Transcribes after you finish speaking.</string>
+    <string name="speech_asr_note_gemini">Uses your Gemini AI Studio credentials or signed-in Antigravity Google account in Eta. Transcribes after you finish speaking.</string>
     <string name="speech_asr_note_codex">Uses the ChatGPT account signed in to Codex in Eta. Transcribes after you finish speaking.</string>
-    <string name="speech_gemini_asr_requires_provider">Configure Gemini AI Studio in Model providers first.</string>
+    <string name="speech_gemini_asr_requires_provider">Configure Gemini AI Studio or sign in with Google Antigravity in Model providers first.</string>
     <string name="speech_codex_asr_requires_account">Sign in to Codex in Model providers first.</string>
     <string name="speech_codex_asr_auth_failed">Codex could not authorize dictation. Check account access or sign in again.</string>
     <string name="speech_account_asr_recording_too_large">The recording is too long. Try a shorter recording.</string>
     <string name="speech_gemini_tts_provider_available">Leave the API key blank to reuse your configured Gemini AI Studio key with the official endpoint.</string>
+    <string name="speech_gemini_tts_antigravity_note">Your signed-in Antigravity account works for chat and speech recognition; Gemini TTS (gemini-3.8-flash-tts) requires a Google AI Studio API Key (or use Android system voice).</string>
     <string name="speech_android_tts_unavailable">System speech is unavailable. Check the Android text-to-speech settings.</string>
     <string name="assistant_chatgpt_voice_open">Open ChatGPT Voice</string>
     <string name="assistant_chatgpt_voice_summary">Continue in the official ChatGPT app using your existing login.</string>

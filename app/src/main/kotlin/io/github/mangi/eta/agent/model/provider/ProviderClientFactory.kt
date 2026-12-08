@@ -12,6 +12,7 @@ import io.github.mangi.eta.agent.model.provider.openai.OpenAiResponsesProvider
 internal object ProviderClientFactory {
 
     fun getClient(config: AgentModelClient.ModelConfig): AgentProviderClient {
+        if (config.authMode == io.github.mangi.eta.data.model.ProviderAuthModes.ANTIGRAVITY) return AntigravityProvider
         ProviderConnectionProfile.forAuthMode(config.authMode)?.let { profile ->
             return when (profile.endpointMode) {
                 OpenAiEndpointMode.RESPONSES -> OpenAiResponsesProvider

@@ -1,9 +1,11 @@
 package io.github.mangi.eta.agent.voice.asr
 
 import io.github.mangi.eta.R
+import io.github.mangi.eta.agent.auth.AntigravityAccount
 import io.github.mangi.eta.agent.auth.ProviderAuthException
 import io.github.mangi.eta.agent.model.provider.AgentModelFailure
 import io.github.mangi.eta.agent.model.provider.AuthorizedProviderHttp
+import io.github.mangi.eta.agent.runtime.AgentRunCancelledException
 import io.github.mangi.eta.agent.runtime.AgentRunController
 import io.github.mangi.eta.agent.voice.audio.SpeechErrorCode
 import io.github.mangi.eta.agent.voice.audio.SpeechFailure
@@ -28,11 +30,44 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal suspend fun recognizeGeminiSpeech(wav: ByteArray): String {
-    val provider = SpeechSettingsRepository.geminiVoiceProvider() ?: throw SpeechFailure(
+    SpeechSettingsRepository.geminiVoiceProvider()?.let { provider ->
+        return geminiDictationTranscript(SpeechHttp.json(geminiDictationRequest(provider.apiKey, wav)))
+    }
+    if (SpeechSettingsRepository.antigravityGeminiVoiceProvider() != null) {
+        return recognizeAntigravitySpeech(wav)
+    }
+    throw SpeechFailure(
         SpeechErrorCode.CONFIGURATION,
-        AppStrings.get(R.string.speech_gemini_asr_requires_provider, "请先在模型提供商中配置 Gemini AI Studio。"),
+        AppStrings.get(R.string.speech_gemini_asr_requires_provider, "请先在模型提供商中配置或登录 Gemini。"),
     )
-    return geminiDictationTranscript(SpeechHttp.json(geminiDictationRequest(provider.apiKey, wav)))
+}
+
+private suspend fun recognizeAntigravitySpeech(wav: ByteArray): String {
+    if (4 * ((wav.size.toLong() + 2) / 3) + 1024 > 20_000_000) throw recordingTooLarge()
+    return coroutineScope {
+        suspendCancellableCoroutine { continuation ->
+            val controller = AgentRunController()
+            continuation.invokeOnCancellation { controller.cancel() }
+            launch(Dispatchers.IO) {
+                try {
+                    val text = AntigravityAccount.transcribeAudio(wav, controller)
+                    if (continuation.isActive) continuation.resume(text)
+                } catch (error: Exception) {
+                    if (!continuation.isActive) return@launch
+                    val failure = when (error) {
+                        is AgentRunCancelledException -> error
+                        is SpeechFailure -> error
+                        else -> SpeechFailure(
+                            SpeechErrorCode.SERVER,
+                            error.message?.takeIf(String::isNotBlank)
+                                ?: AppStrings.get(R.string.voice_i18n_service_unreadable_data, "语音服务返回了无法处理的数据"),
+                        )
+                    }
+                    continuation.resumeWithException(failure)
+                }
+            }
+        }
+    }
 }
 
 internal fun geminiDictationTranscript(interaction: JSONObject): String {

@@ -105,7 +105,7 @@ internal class SpeechInputController(
                 validateSpeechSettings(
                     config, secrets, synthesis = false,
                     hasGeminiVoiceProvider = config.asr == AsrProvider.GEMINI &&
-                        SpeechSettingsRepository.geminiVoiceProvider() != null,
+                        SpeechSettingsRepository.hasGeminiAsrProvider(),
                     hasCodexVoiceProvider = config.asr == AsrProvider.CODEX &&
                         SpeechSettingsRepository.codexVoiceProviderId() != null,
                 )

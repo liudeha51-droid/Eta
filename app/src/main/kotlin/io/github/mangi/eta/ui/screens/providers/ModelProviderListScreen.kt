@@ -115,7 +115,7 @@ internal fun ModelProviderListScreen(
 
         item(key = "create_section") {
             ProviderSection(title = stringResource(R.string.ui_add_new_provider_74df54)) {
-                ArrowPreference(
+                if (io.github.mangi.eta.agent.terminal.TerminalRuntime.nativeExecutable("libagy_exec.so") == null) ArrowPreference(
                     title = stringResource(R.string.antigravity_login_title),
                     summary = stringResource(R.string.antigravity_login_summary),
                     onClick = { onNavigate(AppRoute.AntigravityLogin) },

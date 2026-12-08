@@ -1,5 +1,6 @@
 package io.github.mangi.eta.ui.screens.providers
 
+import io.github.mangi.eta.agent.auth.AntigravityAccount
 import io.github.mangi.eta.EtaApp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.auth.ProviderAccountSummary
@@ -53,6 +54,19 @@ internal class ProviderLoginStore(
     private var operation: Job? = null
     private var controller: AgentRunController? = null
     private var generation = 0L
+    private var googleLogin: AntigravityAccount.Authorization? = null
+    private var submitted = false
+
+    fun acceptGoogleClipboard(value: String, timestamp: Long): Boolean {
+        val login = googleLogin ?: return false
+        if (submitted || timestamp < login.startedAt || mutableState.value.prompt == null) return false
+        val code = value.trim()
+        val uri = android.net.Uri.parse(code)
+        val isCallback = uri.scheme == "https" && uri.host == "antigravity.google" && uri.path == "/oauth-callback" && !uri.getQueryParameter("code").isNullOrBlank()
+        if (!isCallback && !Regex("""(?:4/|4%2[Ff])[A-Za-z0-9._~%-]{12,1024}""").matches(code)) return false
+        submitted = login.submit(code)
+        return submitted
+    }
 
     fun load(authMode: String, interrupted: Boolean = false) {
         if (mutableState.value.isBusy) return
@@ -75,8 +89,11 @@ internal class ProviderLoginStore(
             withContext(ioDispatcher) { operations.save(provider) }
             activeController.throwIfCancelled()
             mutableState.value = mutableState.value.copy(phase = ProviderLoginPhase.Authorizing)
+            val google = if (provider.authMode == ProviderAuthModes.ANTIGRAVITY) AntigravityAccount.Authorization() else null
+            googleLogin = google
+            submitted = false
             val account = withContext(ioDispatcher) {
-                operations.login(providerId, provider.authMode, activeController) { prompt ->
+                val publishPrompt: (ProviderLoginPrompt) -> Unit = { prompt ->
                     scope.launch {
                         if (generation == attempt && !activeController.isCancelled &&
                             mutableState.value.phase == ProviderLoginPhase.Authorizing
@@ -85,6 +102,8 @@ internal class ProviderLoginStore(
                         }
                     }
                 }
+                if (google != null) AntigravityAccount.summary() ?: google.login(activeController, publishPrompt)
+                else operations.login(providerId, provider.authMode, activeController, publishPrompt)
             }
             mutableState.value = mutableState.value.copy(account = account, prompt = null, phase = ProviderLoginPhase.SyncingModels)
             val count = withContext(ioDispatcher) { operations.syncModels(providerId, provider.authMode) }
@@ -172,6 +191,7 @@ internal class ProviderLoginStore(
             } finally {
                 activeController.cancel()
                 if (generation == attempt) {
+                    googleLogin = null
                     controller = null
                     mutableState.value = mutableState.value.copy(phase = ProviderLoginPhase.Idle, prompt = null)
                 }
@@ -200,7 +220,7 @@ private object RepositoryProviderLoginOperations : ProviderLoginOperations {
     }
 
     override fun account(providerId: String, authMode: String): ProviderAccountSummary? =
-        ProviderCredentialRepository.account(providerId, authMode)
+        if (authMode == ProviderAuthModes.ANTIGRAVITY) AntigravityAccount.summary() else ProviderCredentialRepository.account(providerId, authMode)
 
     override fun login(
         providerId: String,
@@ -226,5 +246,6 @@ private object RepositoryProviderLoginOperations : ProviderLoginOperations {
     }
 
     override fun disconnect(providerId: String, authMode: String, controller: AgentRunController): Boolean? =
-        ProviderCredentialRepository.disconnect(providerId, authMode, controller)
+        if (authMode == ProviderAuthModes.ANTIGRAVITY) { AntigravityAccount.disconnect(); null }
+        else ProviderCredentialRepository.disconnect(providerId, authMode, controller)
 }

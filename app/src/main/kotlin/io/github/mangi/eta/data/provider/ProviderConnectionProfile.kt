@@ -52,7 +52,7 @@ internal enum class ProviderConnectionProfile(
         const val CODEX_TRANSCRIPTION_URL = "https://chatgpt.com/backend-api/transcribe"
 
         fun forAuthMode(authMode: String): ProviderConnectionProfile? = when (authMode) {
-            ProviderAuthModes.API_KEY -> null
+            ProviderAuthModes.API_KEY, ProviderAuthModes.ANTIGRAVITY -> null
             ProviderAuthModes.OPENAI_CHATGPT -> OPENAI_CODEX
             ProviderAuthModes.XAI_GROK -> XAI_GROK
             else -> error("不支持的服务商认证方式")

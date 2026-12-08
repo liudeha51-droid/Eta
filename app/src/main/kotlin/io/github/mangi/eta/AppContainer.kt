@@ -1,6 +1,7 @@
 package io.github.mangi.eta
 
 import android.content.Context
+import io.github.mangi.eta.agent.auth.AntigravityAccount
 import io.github.mangi.eta.agent.device.RootAccess
 import io.github.mangi.eta.agent.skill.SkillRuntime
 import io.github.mangi.eta.agent.terminal.TerminalRuntime
@@ -96,6 +97,9 @@ internal class AppContainer(
                     "Agent skill index prewarm failed: type=${throwable.safeLogType()}",
                 )
             }
+        }
+        applicationScope.launch {
+            AntigravityAccount.warmupAsync()
         }
     }
 }
